@@ -15,6 +15,9 @@
 :root[data-theme="dark"]{
   --bg:#0E1626; --card:#172236; --ink:#E7EEF8; --mute:#9FB0C7; --line:#2B3A52; --accent:#7DB2F0; --accent-ink:#0E1626; --kite:#F2BA4B;
   --ok:#5CD39B; --ok-bg:#133726; --bad:#FF8A78; --bad-bg:#3B1B18; --warn-bg:#3A2E10; --sel:#223A5C; color-scheme:dark}
+:root{--task:#9A4A00;--task-bg:#FFF1D6;--task-line:#E9A524;--hl:#FFE28A;--hl-ink:#3B2A00;--new:#5B3BA8;--new-bg:#EFE8FB;--new-ink:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--task:#F2BA4B;--task-bg:#3A2E10;--task-line:#F2BA4B;--hl:#6B5300;--hl-ink:#FFF3C4;--new:#C3A9FF;--new-bg:#2B2146;--new-ink:#1B1030}}
+:root[data-theme="dark"]{--task:#F2BA4B;--task-bg:#3A2E10;--task-line:#F2BA4B;--hl:#6B5300;--hl-ink:#FFF3C4;--new:#C3A9FF;--new-bg:#2B2146;--new-ink:#1B1030}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;padding-inline:16px;padding-block:20px 48px}
 #app{max-width:760px;margin-inline:auto}
@@ -119,6 +122,27 @@ input.bad,textarea.bad,select.bad{border-color:var(--bad);background:var(--bad-b
 .btn{font:600 .95rem var(--head);padding:10px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .lnk{font-weight:700}
+/* To mau: cho hoc sinh thay ngay cho phai lam */
+.act{border-left:5px solid var(--task-line)}
+.act .instr{font-style:normal;font-weight:600;color:var(--task);background:var(--task-bg);border-left:4px solid var(--task-line);border-radius:0 8px 8px 0;padding:6px 10px;margin-top:8px}
+.act .instr::before{content:"Việc em cần làm: ";font-weight:700}
+.qs u,.opt u,.pass u{background:var(--hl);color:var(--hl-ink);text-decoration:none;border-bottom:2px solid var(--task-line);padding:0 3px;border-radius:2px;font-weight:700}
+.bk{background:var(--task-bg);border-bottom:2px solid var(--task-line);height:1.15em;vertical-align:-.2em;width:4em;border-radius:3px 3px 0 0}
+.q>.no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--task-bg);color:var(--task);border:1.5px solid var(--task-line);font-size:.8rem}
+.gp,.sl,.ty{border-color:var(--task-line);background:var(--task-bg)}
+.pb i{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:var(--task-bg);color:var(--task);border:1px solid var(--task-line);padding:0 3px}
+.opt:hover{border-color:var(--task-line)}
+.dcard.new{border-top:4px solid var(--new);background:var(--new-bg)}
+.dcard.new b{color:var(--new)}
+.badge{align-self:flex-start;font:700 .7rem var(--head);padding:1px 9px;border-radius:99px;background:var(--new);color:var(--new-ink);margin-bottom:2px}
+.newsec h2{color:var(--new)}
+.card .badge{color:var(--new-ink)}
+.pass p{white-space:pre-line}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.88rem;margin:6px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:1.6em;height:1em;border-radius:3px}
+.sw.t{background:var(--task-bg);border-bottom:2px solid var(--task-line)}
+.sw.h{background:var(--hl)}
 @media (max-width:520px){h1{font-size:1.55rem}.q{grid-template-columns:26px minmax(0,1fr)}.q .un{grid-column:2;justify-self:start}}
 @media (prefers-reduced-motion:no-preference){.card,.btn,.tab{transition:border-color .15s,background .15s}}
 </style>
@@ -279,14 +303,14 @@ function shuffled(n) {
 }
 function ULAB(u) { return u ? 'Unit ' + u : 'Ôn lớp 6-7'; }
 function hintHTML(it) { return it.hint ? '<p class="hint"><b>Gợi ý:</b> ' + esc(it.hint) + '</p>' : ''; }
-function blankHTML(s) { return esc(s).replace(/&lt;(\/?)u&gt;/g, '<$1u>').replace(/___/g, '<span class="bk"></span>'); }
+function blankHTML(s) { return esc(s).replace(/&lt;(\/?)u&gt;/g, '<$1u>').replace(/_{3,}/g, '<span class="bk"></span>'); }
 
 function itemHTML(a, it, k, pos) {
   var no = a.start + pos, un = '<span class="un">' + ULAB(it.u) + '</span>', h = '';
   if (a.type === 'choice') {
     var ord = a._opt[k] = it.fix ? idOrder(it.o.length) : shuffled(it.o.length);   /* data-o giu chi so goc, chu A-D theo vi tri hien thi */
     h = '<li class="q" data-q="' + k + '"><span class="no">' + no + '</span><div class="qb">' + hintHTML(it) + '<p class="qs">' + blankHTML(it.s) + '</p><div class="opts' + (it.o.some(function (x) { return String(x).length > 26; }) ? ' long' : '') + '">' +
-      ord.map(function (j, p) { return '<button type="button" class="opt" data-o="' + j + '"><b>' + 'ABCD'.charAt(p) + '</b><span>' + it.o[j] + '</span></button>'; }).join('') +
+      ord.map(function (j, p) { return '<button type="button" class="opt" data-o="' + j + '"><b>' + 'ABCDEF'.charAt(p) + '</b><span>' + it.o[j] + '</span></button>'; }).join('') +
       '</div></div>' + un + '</li>';
   } else if (a.type === 'gap') {
     var parts = esc(it.s).split('___'), inp = '<input class="gp" type="text" data-q="' + k + '" id="i-' + a.id + '-' + k + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Câu ' + no + '">';
@@ -306,7 +330,7 @@ function passHTML(a) {
     else {
       var ord = a._opt[k] = it.fix ? idOrder(it.o.length) : shuffled(it.o.length);
       ctl = '<span class="pb"><i>' + no + '</i><select class="sl" data-q="' + k + '" id="i-' + a.id + '-' + k + '" aria-label="Chỗ trống ' + no + '"><option value="">Chọn</option>' +
-        ord.map(function (j, p) { return '<option value="' + j + '">' + 'ABCD'.charAt(p) + '. ' + esc(it.o[j]) + '</option>'; }).join('') + '</select></span>';
+        ord.map(function (j, p) { return '<option value="' + j + '">' + 'ABCDEF'.charAt(p) + '. ' + esc(it.o[j]) + '</option>'; }).join('') + '</select></span>';
     }
     t = t.replace('{' + (k + 1) + '}', ctl);
   });
@@ -332,7 +356,7 @@ function actHTML(a) {
 
 /* ---------- man hinh ---------- */
 function homeView() {
-  var h = '<header class="top"><p class="brand">Dịch vụ gia sư và dạy kèm Hoa Dũng</p><h1>Ôn tập Tiếng Anh 8</h1><p class="sub">Unit 1 đến 6 · ' + DES.length + ' đề, mỗi đề 50 câu</p></header>';
+  var h = '<header class="top"><p class="brand">Dịch vụ gia sư và dạy kèm Hoa Dũng</p><h1>Ôn tập Tiếng Anh 8</h1><p class="sub">Unit 1 đến 6 · ' + DES.length + ' đề</p></header>';
   if (dn) {
     h += '<section class="who"><h2>Thông tin của em</h2><div class="row"><label for="ten">Họ và tên<input id="ten" type="text" value="' + esc(me.ten) + '" readonly></label><label for="lop">Lớp<input id="lop" type="text" value="' + esc(me.lop) + '" autocomplete="off"></label></div>' +
       '<p class="note">Em đang học với tên trên. Kết quả mỗi lần kiểm tra được gửi về cho thầy' + (WEB ? '' : ' khi thầy kết nối Google Sheets') + '. <button type="button" class="btn" data-do="logout">Đăng xuất</button></p></section>';
@@ -341,10 +365,14 @@ function homeView() {
       '<p class="note">' + esc(loginMsg || 'Em nhập mật khẩu thầy đã cấp để làm bài. Mật khẩu viết liền, không dấu.') + '</p></section>';
   }
   h += '<section><h2>Bảng ngữ pháp</h2><div class="grid3">' + GR.map(function (g) { return '<a class="card gcard" href="#' + g.id + '"><b>' + g.title + '</b><span>' + esc(g.topic) + '</span></a>'; }).join('') + '</div></section>';
-  h += '<section><h2>Đề ôn tập</h2><div class="grid">' + DES.map(function (d) {
-    var s = deStat(d);
-    return '<a class="card dcard" href="#' + d.id + '"><b>' + d.title + '</b><span>' + s.done + '/' + d.acts.length + ' phần đúng hết</span><span class="mini">' + s.st + '/' + (3 * d.acts.length) + ' sao</span>' + (d.acts[0].items[0].hint ? '<span class="mini">Có gợi ý trước mỗi câu</span>' : '') + '</a>';
-  }).join('') + '</div></section>';
+  var isNew = function (d) { return /^(g7)?u\d+t\d+$/.test(d.id); };
+  var dcard = function (d) {
+    var s = deStat(d), nw = isNew(d), n = 0; d.acts.forEach(function (a) { n += a.items.length; });
+    return '<a class="card dcard' + (nw ? ' new' : '') + '" href="#' + d.id + '">' + (nw ? '<span class="badge">Đề mới</span>' : '') + '<b>' + d.title + '</b><span>' + n + ' câu · ' + s.done + '/' + d.acts.length + ' phần đúng hết</span><span class="mini">' + s.st + '/' + (3 * d.acts.length) + ' sao</span>' + (d.acts[0].items[0].hint ? '<span class="mini">Có gợi ý trước mỗi câu</span>' : '') + '</a>';
+  };
+  var nd = DES.filter(isNew), od = DES.filter(function (d) { return !isNew(d); });
+  if (nd.length) h += '<section class="newsec"><h2>Ôn tập theo Unit (đề mới)</h2><p class="note">Mỗi Unit có 3 đề. Trong bài, em nhìn màu để biết phải làm gì:</p><p class="legend"><span><i class="sw t"></i>Khung vàng và ô màu: việc em cần làm, chỗ em cần chọn hoặc điền</span><span><i class="sw h"></i>Từ tô nền vàng: phần gạch chân em cần chú ý</span></p><div class="grid">' + nd.map(dcard).join('') + '</div></section>';
+  if (od.length) h += '<section><h2>' + (nd.length ? 'Đề ôn tập khác' : 'Đề ôn tập') + '</h2><div class="grid">' + od.map(dcard).join('') + '</div></section>';
   return h;
 }
 function grammarView(g) {
@@ -357,7 +385,7 @@ function grammarView(g) {
 }
 function deView(d) {
   var t = curTab[d.id] || 0;
-  var h = '<a class="back" href="#home">Về trang chính</a><header class="top"><p class="brand">Ôn tập giữa học kì I · Tiếng Anh 8</p><h1>' + d.title + '</h1></header><nav class="tabs" role="tablist">' +
+  var h = '<a class="back" href="#home">Về trang chính</a><header class="top"><p class="brand">Ôn tập giữa học kì I · Tiếng Anh 8</p><h1>' + d.title + '</h1>' + (/^(g7)?u\d+t\d+$/.test(d.id) ? '<p><span class="badge">Đề mới</span></p>' : '') + '</header><nav class="tabs" role="tablist">' +
     d.acts.map(function (a, i) {
       var p = prog[a.id], ok = p && (p.best >= p.total || p.done);
       return '<button type="button" role="tab" class="tab' + (i === t ? ' cur' : '') + (ok ? ' done' : '') + '" data-tab="' + i + '" aria-selected="' + (i === t) + '">' + a.part + '</button>';
